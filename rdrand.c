@@ -1,62 +1,92 @@
-#include <stdio.h>
 #include <stdint.h>
 
-// build: gcc -shared  -o librdrand.so rdrand.c
-int is_rdrand_supported()
+#define RDRAND_RETRY_LIMIT 10
+#define RDSEED_RETRY_LIMIT 100
+
+// Linux build: gcc -shared -fPIC -O2 -o librdrand.so rdrand.c
+// Windows (MinGW) build: gcc -shared -O2 -o librdrand.dll rdrand.c
+int is_rdrand_supported(void)
 {
-    uint32_t eax, ebx, ecx, edx;
-    eax = 1;
+    uint32_t eax = 1, ebx = 0, ecx = 0, edx = 0;
     __asm__ volatile(
         "cpuid"
         : "=a"(eax), "=b"(ebx), "=c"(ecx), "=d"(edx)
         : "a"(eax));
-    return (ecx >> 30) & 1;
+    return (int)((ecx >> 30) & 1u);
 }
 
-int rdrand32()
+uint32_t rdrand32(void)
 {
-    uint32_t rand;
-    unsigned char ok;
-    __asm__ volatile(
-        "rdrand %%eax; setc %0"
-        : "=r"(ok), "=a"(rand)
-        :
-        : "cc");
-    return (uint32_t)rand;
+    uint32_t rand = 0;
+    unsigned char ok = 0;
+    for (int i = 0; i < RDRAND_RETRY_LIMIT; i++)
+    {
+        __asm__ volatile(
+            "rdrand %%eax; setc %0"
+            : "=r"(ok), "=a"(rand)
+            :
+            : "cc");
+        if (ok)
+        {
+            return rand;
+        }
+    }
+    return 0;
 }
 
-int rdseed32()
+uint32_t rdseed32(void)
 {
-    uint32_t rand;
-    unsigned char ok;
-    __asm__ volatile(
-        "rdseed %%eax; setc %0"
-        : "=r"(ok), "=a"(rand)
-        :
-        : "cc");
-    return (uint32_t)rand;
+    uint32_t rand = 0;
+    unsigned char ok = 0;
+    for (int i = 0; i < RDSEED_RETRY_LIMIT; i++)
+    {
+        __asm__ volatile(
+            "rdseed %%eax; setc %0"
+            : "=r"(ok), "=a"(rand)
+            :
+            : "cc");
+        if (ok)
+        {
+            return rand;
+        }
+    }
+    return 0;
 }
 
-int rdrand64()
+uint64_t rdrand64(void)
 {
-    uint64_t rand;
-    unsigned char ok;
-    __asm__ volatile(
-        "rdrand %%rax; setc %0"
-        : "=r"(ok), "=a"(rand)
-        :
-        : "cc");
-    return (uint64_t)rand;
+    uint64_t rand = 0;
+    unsigned char ok = 0;
+    for (int i = 0; i < RDRAND_RETRY_LIMIT; i++)
+    {
+        __asm__ volatile(
+            "rdrand %%rax; setc %0"
+            : "=r"(ok), "=a"(rand)
+            :
+            : "cc");
+        if (ok)
+        {
+            return rand;
+        }
+    }
+    return 0;
 }
 
-int rdseed64()
+uint64_t rdseed64(void)
 {
-    uint64_t rand;
-    unsigned char ok;
-    __asm__ volatile(
-        "rdseed %%rax; setc %0"
-        : "=r"(ok), "=a"(rand)
-        :
-        : "cc");
-    return (uint64_t)rand;
+    uint64_t rand = 0;
+    unsigned char ok = 0;
+    for (int i = 0; i < RDSEED_RETRY_LIMIT; i++)
+    {
+        __asm__ volatile(
+            "rdseed %%rax; setc %0"
+            : "=r"(ok), "=a"(rand)
+            :
+            : "cc");
+        if (ok)
+        {
+            return rand;
+        }
+    }
+    return 0;
 }

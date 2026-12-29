@@ -1,20 +1,38 @@
 {
   "name": "rdrand-lite",
-  "version": "1.4.12",
-  "description": "Intel Ivy Bridge RDRAND",
+  "version": "1.4.13",
+  "description": "Hardware random number generator using x86 RDRAND/RDSEED instructions for Node.js",
   "main": "index.cjs",
   "types": "index.d.ts",
+  "files": [
+    "index.cjs",
+    "index.d.ts",
+    "librdrand.dll",
+    "librdrand.so",
+    "LICENSE",
+    "readme.md"
+  ],
+  "scripts": {
+    "test": "node test/index.test.cjs"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/mxwiser/rdrand.git"
   },
+  "bugs": {
+    "url": "https://github.com/mxwiser/rdrand/issues"
+  },
+  "homepage": "https://github.com/mxwiser/rdrand#readme",
   "keywords": [
     "rdrand",
-    "rdseek",
+    "rdseed",
     "trng",
     "rand"
   ],
   "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
     "koffi": "^2.10.1"
   }
